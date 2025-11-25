@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Report {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  reportType String   @map("report_type")
+  reportData Json     @map("report_data")
+  fileName   String?  @map("file_name")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("reports")
+}
+
+
+// User and Organization
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  sales     Sale[]
+  
+  @@index([email])
+}
+
+// Core Sales Transaction
+model Sale {
+  id            String   @id @default(uuid())
+  date          DateTime
+  invoiceNo     String   @unique
+  customerName  String
+  customerPhone String?
+  productName   String
+  category      String?
+  quantity      Int
+  unitPrice     Float
+  totalPrice    Float
+  costPrice     Float?
+  paymentMethod String   // Cash, KBZ, Wave, Bank
+  status        String   // Paid, Credit
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([date])
+  @@index([customerName])
+  @@index([productName])
+  @@index([category])
+  @@index([userId])
+}
+
+// Aggregated Reports (for caching/performance)
+model DailySalesReport {
+  id              String   @id @default(uuid())
+  date            DateTime @unique
+  totalSales      Float
+  totalCost       Float?
+  totalProfit     Float?
+  totalOrders     Int
+  cashSales       Float
+  kbzSales        Float
+  waveSales       Float
+  bankSales       Float
+  paidOrders      Int
+  creditOrders    Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([date])
+}
+
+model ProductSalesReport {
+  id                String   @id @default(uuid())
+  productName       String
+  category          String?
+  totalQuantitySold Int
+  totalSalesAmount  Float
+  averageSellingPrice Float
+  totalCostPrice    Float?
+  totalProfit       Float?
+  profitMargin      Float?
+  periodStart       DateTime
+  periodEnd         DateTime
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  @@unique([productName, periodStart, periodEnd])
+  @@index([productName])
+  @@index([category])
+}
+
+model CategorySalesReport {
+  id                String   @id @default(uuid())
+  categoryName      String
+  totalQuantitySold Int
+  totalSales        Float
+  contributionPercent Float
+  periodStart       DateTime
+  periodEnd         DateTime
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  @@unique([categoryName, periodStart, periodEnd])
+  @@index([categoryName])
+}
+
+model CustomerSalesReport {
+  id                String   @id @default(uuid())
+  customerName      String
+  phone             String?
+  totalOrders       Int
+  totalAmountPurchased Float
+  lastPurchaseDate  DateTime
+  averageOrderValue Float
+  periodStart       DateTime
+  periodEnd         DateTime
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  @@unique([customerName, periodStart, periodEnd])
+  @@index([customerName])
+}
+
+// AI Insights
+model Insight {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  type      String   // sales_growth, cost_efficiency, customer_pipeline, etc.
+  reportType String  // daily, product, category, customer, profit
+  priority  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([reportType])
+  @@index([type])
+}

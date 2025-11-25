@@ -1,36 +1,170 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Data Reporting App
+
+A comprehensive business intelligence dashboard for analyzing sales data with AI-powered insights.
+
+## Features
+
+### 5 Report Types Supported
+
+1. **Daily/Weekly/Monthly Sales Report**
+   - Transaction-level sales data
+   - Payment method breakdown (Cash, KBZ, Wave, Bank)
+   - Order status tracking (Paid/Credit)
+
+2. **Product-wise Sales Report**
+   - Sales performance by product
+   - Profitability analysis
+   - Top-selling products
+
+3. **Category-wise Sales Report**
+   - Category performance metrics
+   - Contribution percentage analysis
+   - Category diversification insights
+
+4. **Customer-wise Sales Report**
+   - Customer purchase behavior
+   - Average Order Value (AOV)
+   - Customer lifetime value
+
+5. **Sales vs Cost (Profit Report)**
+   - Detailed profitability analysis
+   - Profit margin calculations
+   - Cost optimization insights
+
+## Tech Stack
+
+- **Frontend**: Next.js 16, React 19, Tailwind CSS v4
+- **UI Components**: shadcn/ui
+- **Database**: PostgreSQL (Supabase)
+- **ORM**: Prisma 6
+- **AI**: Google Gemini API
+- **Charts**: Recharts
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Node.js 20+
+- PostgreSQL database (Supabase recommended)
+- Gemini API key
+
+### Installation
+
+1. Clone the repository
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Set up environment variables in `.env.local`:
+   ```env
+   DATABASE_URL="your_supabase_connection_string"
+   DIRECT_URL="your_supabase_direct_connection_string"
+   GEMINI_API_KEY="your_gemini_api_key"
+   ```
+
+4. Run database migrations:
+   ```bash
+   npx prisma migrate dev
+   ```
+
+5. Generate Prisma client:
+   ```bash
+   npx prisma generate
+   ```
+
+6. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+7. Open [http://localhost:3000](http://localhost:3000)
+
+## Usage
+
+### Uploading Data
+
+1. **Select Report Type**: Choose from the 5 available report types in the sidebar
+2. **Download Template**: Click "Download CSV template" to get the correct format
+3. **Upload CSV**: Click "Upload Excel / CSV" and select your data file
+4. **Generate Report**: Click "Generate Business Report" to analyze the data
+
+### CSV Format Requirements
+
+Each report type has specific column requirements. Download the templates from:
+- `/templates/daily-sales-template.csv`
+- `/templates/product-sales-template.csv`
+- `/templates/category-sales-template.csv`
+- `/templates/customer-sales-template.csv`
+- `/templates/profit-analysis-template.csv`
+
+### Example: Daily Sales Report
+
+```csv
+Date,Invoice No.,Customer Name,Product Name,Quantity,Unit Price,Total Price,Payment Method,Status
+2024-01-15,INV-001,John Doe,Laptop,1,1200,1200,Cash,Paid
+2024-01-16,INV-002,Jane Smith,Mouse,2,25,50,KBZ,Paid
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database Schema
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Core Models
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **User**: User management
+- **Sale**: Transaction records
+- **DailySalesReport**: Aggregated daily metrics
+- **ProductSalesReport**: Product performance
+- **CategorySalesReport**: Category analytics
+- **CustomerSalesReport**: Customer behavior
+- **Insight**: AI-generated insights
 
-## Learn More
+## AI Insights
 
-To learn more about Next.js, take a look at the following resources:
+The system automatically generates contextual insights based on your data:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Sales Trends**: Growth patterns and momentum analysis
+- **Cost Efficiency**: Expense ratio and margin optimization
+- **Customer Behavior**: Purchase patterns and retention metrics
+- **Product Performance**: Top performers and profitability
+- **Risk Alerts**: Inventory warnings and credit management
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## API Routes (Coming Soon)
 
-## Deploy on Vercel
+- `POST /api/reports/upload` - Upload and parse CSV files
+- `POST /api/reports/generate` - Generate AI insights
+- `GET /api/reports/:type` - Fetch report data
+- `GET /api/insights` - Get AI-generated insights
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Development
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Project Structure
+
+```
+├── app/                    # Next.js app router
+│   └── page.tsx           # Main dashboard
+├── components/
+│   └── dashboard/         # Dashboard components
+├── lib/
+│   ├── csv-parsers.ts    # CSV parsing logic
+│   └── report-types.ts   # Type definitions
+├── prisma/
+│   └── schema.prisma     # Database schema
+└── public/
+    └── templates/        # CSV templates
+```
+
+### Adding New Report Types
+
+1. Add type definition in `lib/report-types.ts`
+2. Create parser in `lib/csv-parsers.ts`
+3. Add report builder in `app/page.tsx`
+4. Create CSV template in `public/templates/`
+5. Update database schema if needed
+
+## License
+
+MIT
+
+## Support
+
+For issues and questions, please open an issue on GitHub.
